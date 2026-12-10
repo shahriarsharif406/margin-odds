@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Margin — will you make your transfer?</title>
+<meta name="description" content="Margin simulates thousands of possible futures for a bus or train transfer and tells you your real odds, and how many minutes of slack you need to be safe.">
+<meta property="og:title" content="Margin — will you make your transfer?">
+<meta property="og:description" content="Real odds for your bus/train connection, shown as 150 possible futures in 3D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6b2c'/%3E%3Ccircle cx='11' cy='20' r='4' fill='%2322e58f'/%3E%3Ccircle cx='21' cy='20' r='4' fill='%23ffc43d'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%23fff4e0'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(fonts/outfit-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:600;src:url(fonts/outfit-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;font-weight:800;src:url(fonts/outfit-latin-800-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'IBM Plex Mono';font-weight:600;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');font-display:swap}
+:root{
+  --plum:#2b1038; --plum2:#3d1a4f; --cream:#fff4e0; --mint:#22e58f; --coral:#ff4f7b; --sun:#ffc43d; --tang:#ff6b2c; --sky:#2fd3e6;
+  --glass:rgba(43,16,56,.78); --line:rgba(255,244,224,.16);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#2fd3e6,#ffcf9e);font-family:Outfit,system-ui,sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.brand{position:fixed;left:22px;top:18px;z-index:5;pointer-events:none;text-shadow:0 2px 14px rgba(43,16,56,.45)}
+.brand h1{margin:0;font-weight:800;font-size:34px;letter-spacing:-.02em;color:#fff4e0}
+.brand h1 i{font-style:normal;color:var(--sun)}
+.brand p{margin:2px 0 0;font-size:14px;font-weight:600;color:#fff4e0;max-width:340px;line-height:1.3}
+.panel{position:fixed;right:16px;top:16px;bottom:16px;width:332px;z-index:6;background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 12px;overflow:auto;box-shadow:0 18px 50px rgba(43,16,56,.35)}
+.panel h2{margin:14px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sun);font-weight:600}
+.panel h2:first-child{margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin:10px 0 2px}
+.row output{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--sun);font-size:14px}
+.hint{font-size:12px;opacity:.72;margin:0 0 4px;line-height:1.3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--tang) var(--v,50%),rgba(255,244,224,.2) var(--v,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,244,224,.2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--tang)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--cream);border:4px solid var(--tang);margin-top:-8px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:4px solid var(--tang)}
+input[type=range]:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.chip,.btn{font:600 13px Outfit,sans-serif;color:var(--cream);background:rgba(255,244,224,.1);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;transition:transform .15s,background .15s}
+.chip:hover,.btn:hover{background:rgba(255,244,224,.2);transform:translateY(-1px)}
+.chip[aria-pressed=true]{background:var(--tang);border-color:var(--tang);color:#fff}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:#06301d;font-weight:800}
+.btn.primary:hover{background:#49f0a5}
+.btn.small{padding:5px 10px;font-size:12px}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:13px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:'+';color:var(--sun);font-weight:800}
+details[open] summary::after{content:'–'}
+.logrow{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+.logrow b{font-size:13px;min-width:48px}.logrow .chip{padding:6px 9px;min-width:36px;text-align:center}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,244,224,.14)}
+.badge.on{background:var(--mint);color:#06301d}
+.result{position:fixed;left:16px;bottom:16px;z-index:6;width:min(360px,calc(100vw - 380px));background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 18px 50px rgba(43,16,56,.35)}
+.top{display:flex;gap:14px;align-items:center}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:25px}
+.verdict{font-size:22px;font-weight:800;line-height:1.05}
+.verdict small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:5px;line-height:1.3}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:12px}
+.stats div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:5px}
+.stats b{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--sun)}
+.curve{margin-top:8px;width:100%;height:64px;display:block}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.legend{position:fixed;left:50%;transform:translateX(calc(-50% - 170px));bottom:18px;z-index:4;display:flex;gap:14px;font-size:12px;font-weight:600;background:rgba(43,16,56,.6);padding:6px 12px;border-radius:999px;pointer-events:none}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.tag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font-weight:800;font-size:12px;letter-spacing:.08em;padding:4px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-50%);will-change:transform}
+.tag.door{background:var(--cream);color:var(--plum)}
+.tag.ok{background:var(--mint);color:#06301d}
+.tag.no{background:var(--coral);color:#fff}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--cream);color:var(--plum);font-weight:600;padding:8px 14px;border-radius:999px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.nogl #stage{display:none}
+.sr{position:absolute;left:-9999px}
+@media (max-width:820px){
+  .brand h1{font-size:26px}.brand p{display:none}
+  .panel{right:8px;left:8px;top:auto;bottom:8px;width:auto;height:38vh;max-height:38vh;border-radius:var(--r)}
+  .result{left:8px;right:8px;top:54px;bottom:auto;width:auto;padding:10px 12px}
+  .result .stats,.result .curve{display:none}
+  .result .actions{margin-top:6px}
+  .ring,.ring svg{width:66px;height:66px}.ring .pct{font-size:18px}
+  .verdict{font-size:18px}
+  .legend{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<div class="brand"><h1>Mar<i>g</i>in</h1><p>Will you make your transfer? See 150 possible futures.</p></div>
+
+<section class="result" aria-live="polite" aria-label="Result">
+  <div class="top">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,244,224,.18)" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#22e58f" stroke-width="12" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg><div class="pct" id="pct">--</div></div>
+    <div class="verdict"><span id="verdict">…</span><small id="advice"></small></div>
+  </div>
+  <div class="stats">
+    <div><span>If you miss it</span><b id="sMiss">+15 min</b></div>
+    <div><span>Typical extra delay</span><b id="sMean">–</b></div>
+    <div><span>Safe (95%) gap</span><b id="sNeed">–</b></div>
+    <div><span>Bad day (1 in 20)</span><b id="sP95">–</b></div>
+  </div>
+  <svg class="curve" id="curve" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Odds of making the transfer for each timetable gap"></svg>
+  <div class="actions"><button class="btn primary" id="apply">Make it 95%</button><button class="btn" id="replay">Replay futures</button><button class="btn" id="share">Copy link</button></div>
+</section>
+
+<div class="legend"><span style="--c:#22e58f">Made it</span><span style="--c:#ff4f7b">Missed</span><span style="--c:#ffc43d">1 figure = 1 possible future</span></div>
+<div class="tag door" id="tDoor">DOORS CLOSE</div><div class="tag ok" id="tOk">MADE IT</div><div class="tag no" id="tNo">MISSED</div>
+
+<aside class="panel" aria-label="Your transfer">
+  <h2>Your transfer</h2>
+  <div class="row"><label for="gap">Timetable gap</label><output id="gapO">6 min</output></div>
+  <p class="hint">Scheduled time between ride 1 arriving and ride 2 leaving.</p>
+  <input id="gap" type="range" min="0" max="25" step="0.5" value="6">
+  <div class="row"><label for="walk">Walk + platform change</label><output id="walkO">3 min</output></div>
+  <input id="walk" type="range" min="0" max="15" step="0.5" value="3">
+  <div class="row"><label>Ride 1 (you arrive on)</label></div>
+  <div class="chips" id="c1" role="group" aria-label="Ride 1 type"></div>
+  <div class="row"><label>Ride 2 (you want to catch)</label></div>
+  <div class="chips" id="c2" role="group" aria-label="Ride 2 type"></div>
+  <div class="row"><label for="head">If you miss it, next one in</label><output id="headO">15 min</output></div>
+  <input id="head" type="range" min="3" max="60" step="1" value="15">
+
+  <details>
+    <summary>Fine-tune how late they run</summary>
+    <p class="hint" id="note1"></p>
+    <div id="tune"></div>
+  </details>
+  <details open>
+    <summary>Teach Margin your line</summary>
+    <p class="hint">Tap how late each ride really was (minutes; 0 = on time) for 5+ rides and Margin switches from the preset to your own data.</p>
+    <div id="logs"></div>
+    <div class="actions"><button class="btn small" id="clearlog">Reset my rides</button></div>
+  </details>
+  <p class="hint" style="margin-top:12px">Presets are starting points, loosely shaped by published on-time stats (Caltrain, BART, WMATA). Not live data.</p>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p style="position:fixed;top:40%;left:0;right:0;text-align:center;color:#2b1038;font-weight:600">Margin needs JavaScript.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
