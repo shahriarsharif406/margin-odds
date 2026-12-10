@@ -1,0 +1,13 @@
+id,source_url,title,accessed,finding,status,decision
+1,https://peninsula-innovation-hackathon.devpost.com/,Event overview,2026-12-10,Criteria originality/execution/usefulness/clarity+iteration; student only,Verified,Use
+2,https://peninsula-innovation-hackathon.devpost.com/rules,Rules summary,2026-12-10,Build during event; credit AI tools,Verified,Use
+3,https://www.bostonglobe.com/2024/02/19/metro/nubian-station-mbta-irregular-timing/,Missed connections Nubian,2026-12-10,Late/early buses cause missed transfers; riders pad time,Verified,Problem evidence
+4,https://www.teamblind.com/post/missed-my-train-due-to-incompetent-uber-driver-qmyfyyv5,Blind thread,2026-12-10,Users ask for risk-vs-leave-time plot,Verified,Problem evidence
+5,https://www.caltrain.com/media/37156,Caltrain monthly report May 2026,2026-12-10,On-time = <6 min; Apr-26 96.1%; 98.5% within 10 min,Verified,Preset basis (rail)
+6,https://www.bart.gov/node/45676,BART record 95% customer OTP,2026-12-10,FY26 Q4 95%,Verified,Preset basis (metro)
+7,https://transweb.sjsu.edu/sites/default/files/1139-DC-bus-transit-reliability-brief.pdf,WMATA bus reliability,2026-12-10,On-time window -2/+7 min; goal 78%,Verified,Preset basis (bus)
+8,https://www.academia.edu/83312002/Measuring_Bus_Service_Reliability_An_Example_of_Bus_Rapid_Transit_in_Changzhou,Changzhou BRT,2026-12-10,3-5 min extra buffer for 95% on-time arrival,Verified,Sanity check for model
+9,https://luyuliu.github.io/files/pdfs/Transfer_Risk.pdf,Risk of Missing Transfers (Liu & Miller),2026-12-10,Empirical RoMT from GTFS+APC; prior art,Verified,Cite; do not claim first
+10,https://arxiv.org/html/2504.17479v1,Probabilistic modeling of delays with transfers,2026-12-10,Prior art on transfer reliability,Verified,Cite
+11,https://dev.to/kurbaitaev/what-judges-actually-score-notes-from-a-year-of-hackathon-judging-3p4l,What judges score,2026-12-10,Live working demo beats ambitious slides,Verified (single judge's opinion),Design guidance
+12,https://blog.jetbrains.com/ai/2026/06/how-to-win-a-hackathon-notes-from-the-judging-table/,Judging table notes,2026-12-10,Show something working in ~90s,Verified (opinion),Design guidance
